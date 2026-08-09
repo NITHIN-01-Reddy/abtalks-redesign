@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ABTalks - 60-Day College Coding Challenge</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            },
+            darkbg: '#0B0F17',
+            cardbg: '#131B2E',
+            bordercolor: '#1E293B',
+            streak: '#F59E0B',
+            github: '#24292F',
+            linkedin: '#0A66C2'
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Custom Scrollbars & Glassmorphism */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    .glass { background: rgba(19, 27, 46, 0.85); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+    .glow-orange { box-shadow: 0 0 25px rgba(245, 158, 11, 0.25); }
+    .glow-indigo { box-shadow: 0 0 25px rgba(99, 102, 241, 0.25); }
+    .glow-emerald { box-shadow: 0 0 25px rgba(16, 185, 129, 0.25); }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.8; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.03); }
+    }
+    .pulse-glow { animation: pulseGlow 2.5s infinite ease-in-out; }
+  </style>
+</head>
+<body class="bg-darkbg text-slate-100 font-sans antialiased min-h-screen pb-20 selection:bg-brand-500 selection:text-white flex flex-col items-center">
+
+  <!-- TOP ROUTE & RESPONSIVE NAVIGATION BAR -->
+  <header class="sticky top-0 z-50 w-full glass border-b border-bordercolor/80 px-4 lg:px-8 py-3 transition-all">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      
+      <!-- Brand & State Switcher -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('/')">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 via-indigo-500 to-amber-500 flex items-center justify-center font-black text-white text-lg shadow-md glow-indigo">
+            AB
+          </div>
+          <div>
+            <span class="font-black tracking-tight text-white block text-base md:text-lg leading-none">ABTalks</span>
+            <span class="text-[10px] md:text-xs text-slate-400 font-medium">60-Day Dev Sprint for Students</span>
+          </div>
+        </div>
+
+        <!-- Edge Case State Simulator (Mobile View Toggle) -->
+        <div class="md:hidden flex items-center gap-1 bg-slate-900/90 border border-slate-700/60 rounded-full px-2.5 py-1 text-[11px]">
+          <span class="text-slate-400">State:</span>
+          <select id="stateSimulatorMobile" title="Select state" aria-label="Select state" onchange="switchState(this.value)" class="bg-transparent text-amber-400 font-semibold focus:outline-none cursor-pointer text-xs">
+            <option value="active" class="bg-slate-900 text-slate-200">🔥 Active Day 12</option>
+            <option value="firstday" class="bg-slate-900 text-slate-200">🌱 Day 1 (New)</option>
+            <option value="missed" class="bg-slate-900 text-slate-200">⚠️ Missed Day</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Center Route Navigation Buttons -->
+      <div class="flex items-center justify-center bg-slate-900/90 p-1.5 rounded-xl border border-slate-800 text-xs font-semibold w-full md:w-auto shadow-inner">
+        <button type="button" onclick="navigateTo('/')" id="nav-home" class="flex-1 md:flex-none py-1.5 md:py-2 px-3 md:px-5 rounded-lg text-center transition-all flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-house text-xs"></i> <span>/ (Landing)</span>
+        </button>
+        <button type="button" onclick="navigateTo('/dashboard')" id="nav-dashboard" class="flex-1 md:flex-none py-1.5 md:py-2 px-3 md:px-5 rounded-lg text-center transition-all flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-chart-line text-xs"></i> <span>/dashboard</span>
+        </button>
+        <button type="button" onclick="navigateTo('/day/12')" id="nav-day" class="flex-1 md:flex-none py-1.5 md:py-2 px-3 md:px-5 rounded-lg text-center transition-all flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-code text-xs"></i> <span>/day/12</span>
+        </button>
+      </div>
+
+      <!-- Desktop State Simulator & Recruiter Toggle -->
+      <div class="hidden md:flex items-center gap-3">
+        <!-- Recruiter View Toggle Button -->
+        <button type="button" onclick="toggleRecruiterView()" id="recruiterViewBtn" class="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 px-3 py-1.5 rounded-full text-xs font-bold transition-all">
+          <i class="fa-solid fa-briefcase text-amber-400"></i>
+          <span id="recruiterBtnText">Switch to Recruiter View</span>
+        </button>
+
+        <div class="flex items-center gap-2 bg-slate-900/90 border border-slate-700/60 rounded-full px-3 py-1.5 text-xs">
+          <span class="text-slate-400 font-medium">Judge Simulator:</span>
+          <select id="stateSimulatorDesktop" onchange="switchState(this.value)" class="bg-transparent text-amber-400 font-bold focus:outline-none cursor-pointer" title="Judge Simulator">
+            <option value="active" class="bg-slate-900 text-slate-200">🔥 Day 12 Active (11 Streak)</option>
+            <option value="firstday" class="bg-slate-900 text-slate-200">🌱 Day 1 (No Streak / New)</option>
+            <option value="missed" class="bg-slate-900 text-slate-200">⚠️ Day 12 Missed (Streak Frozen)</option>
+          </select>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- RECRUITER VIEW MODAL OVERLAY -->
+  <div id="recruiterModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-cardbg border border-indigo-500/40 w-full max-w-2xl rounded-3xl p-6 sm:p-8 space-y-6 glow-indigo relative max-h-[90vh] overflow-y-auto">
+      <button onclick="toggleRecruiterView()" title="Close recruiter view" aria-label="Close recruiter view" class="absolute top-5 right-5 text-slate-400 hover:text-white text-lg">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="flex items-center gap-2 text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 px-3 py-1 rounded-full w-fit">
+        <i class="fa-solid fa-certificate"></i> Verified Student Proof Profile • ABTalks
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6">
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-brand-600 to-amber-500 flex items-center justify-center font-black text-2xl text-white shadow-lg">
+            NR
+          </div>
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              Nithin Reddy <i class="fa-solid fa-circle-check text-emerald-400 text-sm" title="Verified Proof Holder"></i>
+            </h2>
+            <p class="text-xs text-slate-400">SRKR Engineering College • Tier-3 College Developer</p>
+            <p class="text-xs text-indigo-400 font-mono mt-0.5">Track: Full-Stack Web Architecture</p>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-800 p-3 rounded-2xl text-center">
+          <div class="text-2xl font-black text-amber-400 font-mono">11 / 60</div>
+          <div class="text-[10px] text-slate-400 uppercase font-semibold">Verified Day Streak</div>
+        </div>
+      </div>
+
+      <!-- Recruiter Breakdown Stats -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div class="bg-slate-900/80 border border-slate-800 p-3.5 rounded-xl">
+          <span class="text-slate-400 block text-[10px] uppercase font-bold">Consistency Score</span>
+          <span class="text-base font-bold text-emerald-400 mt-1 block">96.4% On-Time</span>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 p-3.5 rounded-xl">
+          <span class="text-slate-400 block text-[10px] uppercase font-bold">GitHub Repos Built</span>
+          <span class="text-base font-bold text-white mt-1 block">11 Public Repos</span>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 p-3.5 rounded-xl">
+          <span class="text-slate-400 block text-[10px] uppercase font-bold">Top Verified Skills</span>
+          <span class="text-xs font-semibold text-indigo-300 mt-1 block">React, Async API, Tailwind</span>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Proof Audit Log</h4>
+        <div class="bg-slate-950 p-3.5 rounded-2xl border border-slate-800 text-xs font-mono text-slate-300 space-y-1.5">
+          <div class="flex items-center justify-between text-emerald-400">
+            <span>✓ Day 12: Weather API Dashboard</span>
+            <span class="text-[10px] text-slate-500">Commit: a7b89f2</span>
+          </div>
+          <div class="flex items-center justify-between text-emerald-400">
+            <span>✓ Day 11: Real-time Chat Frontend</span>
+            <span class="text-[10px] text-slate-500">Commit: c4d11e8</span>
+          </div>
+          <div class="flex items-center justify-between text-emerald-400">
+            <span>✓ Day 10: Auth State Machine</span>
+            <span class="text-[10px] text-slate-500">Commit: 9f821a0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-2 flex flex-col sm:flex-row gap-3">
+        <a href="https://github.com" target="_blank" rel="noopener" class="flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl text-center transition-all flex items-center justify-center gap-2">
+          <i class="fa-brands fa-github text-sm"></i> Inspect GitHub Repositories
+        </a>
+        <button onclick="showToast('Interview request sent to Nithin Reddy!', 'success')" class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl text-center transition-all flex items-center justify-center gap-2">
+          <i class="fa-solid fa-envelope text-sm"></i> Invite to Technical Interview
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTAINER (390px Mobile Viewport up to 1280px Screen Width) -->
+  <main class="w-full max-w-7xl px-4 md:px-8 py-6 min-h-[calc(100vh-140px)]">
+
+    <!-- ================================================================= -->
+    <!-- ROUTE 1: LANDING PAGE (/) -->
+    <!-- ================================================================= -->
+    <section id="route-landing" class="space-y-8 max-w-5xl mx-auto">
+      
+      <!-- Hero Banner -->
+      <div class="relative rounded-3xl bg-gradient-to-br from-cardbg via-slate-900 to-slate-950 p-6 md:p-10 border border-slate-800 overflow-hidden space-y-6 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-8 lg:items-center">
+        
+        <div class="absolute -top-20 -right-20 w-64 h-64 bg-brand-500/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-20 -left-20 w-64 h-64 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
+        
+        <!-- Left Hero Content -->
+        <div class="lg:col-span-7 space-y-4 text-center lg:text-left">
+          <span class="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold px-3.5 py-1.5 rounded-full">
+            <i class="fa-solid fa-fire text-amber-500"></i> Next Cohort Starts Monday • Limited Slots
+          </span>
+
+          <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight text-white">
+            60 Days of Code.<br/>
+            <span class="bg-gradient-to-r from-indigo-400 via-purple-300 to-amber-400 bg-clip-text text-transparent">
+              Built for Late Night Devs.
+            </span>
+          </h1>
+
+          <p class="text-slate-400 text-xs sm:text-sm md:text-base leading-relaxed max-w-xl mx-auto lg:mx-0">
+            College lectures don't prove you can ship code. Build 1 project daily, push your public commit, post on LinkedIn, and let recruiters come directly to you.
+          </p>
+
+          <div class="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
+            <button onclick="navigateTo('/dashboard')" class="w-full sm:w-auto py-3.5 px-6 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-bold text-sm rounded-xl shadow-lg shadow-indigo-600/30 transition-all flex items-center justify-center gap-2">
+              <span>Start Your 60-Day Streak</span>
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </button>
+            <button onclick="navigateTo('/day/12')" class="w-full sm:w-auto py-3.5 px-5 bg-slate-900 border border-slate-700 hover:border-slate-500 text-slate-300 font-bold text-sm rounded-xl transition-all flex items-center justify-center gap-2">
+              <i class="fa-solid fa-eye text-indigo-400"></i> View Sample Day Task
+            </button>
+          </div>
+
+          <p class="text-[11px] text-slate-500 pt-1">Free for Indian college students • 45 mins/day requirement</p>
+        </div>
+
+        <!-- Right Hero Interactive Visual Card -->
+        <div class="lg:col-span-5 hidden lg:block">
+          <div class="bg-slate-900/90 border border-slate-800 p-5 rounded-2xl space-y-4 glow-indigo relative">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div class="flex items-center gap-2">
+                <div class="w-3 h-3 rounded-full bg-rose-500"></div>
+                <div class="w-3 h-3 rounded-full bg-amber-500"></div>
+                <div class="w-3 h-3 rounded-full bg-emerald-500"></div>
+                <span class="text-xs font-mono text-slate-400 ml-2">proof-of-work-verifier.js</span>
+              </div>
+              <span class="text-[10px] text-emerald-400 font-mono bg-emerald-500/10 px-2 py-0.5 rounded">AUTO-VERIFIED</span>
+            </div>
+
+            <div class="font-mono text-xs space-y-2 text-slate-300">
+              <p><span class="text-purple-400">const</span> student = <span class="text-amber-300">"Nithin Reddy"</span>;</p>
+              <p><span class="text-purple-400">const</span> githubCommit = <span class="text-emerald-300">"a7b89f2 (Day 12 Weather API)"</span>;</p>
+              <p><span class="text-purple-400">const</span> linkedInPost = <span class="text-emerald-300">"linkedin.com/posts/day12"</span>;</p>
+              <div class="p-2.5 rounded bg-slate-950 border border-slate-800 text-[11px] text-indigo-300 mt-2">
+                🚀 Streak Updated: <strong>12 Consecutive Days</strong><br/>
+                💼 Recruiter Visibility: <strong>Top 8% Tier-3 Developers</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Trust Metrics -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+        <div class="bg-cardbg/80 border border-slate-800 p-4 rounded-2xl">
+          <div class="text-2xl sm:text-3xl font-black text-white">12,400+</div>
+          <div class="text-xs text-slate-400 font-medium mt-1">College Students Enrolled</div>
+        </div>
+        <div class="bg-cardbg/80 border border-slate-800 p-4 rounded-2xl">
+          <div class="text-2xl sm:text-3xl font-black text-amber-400">84%</div>
+          <div class="text-xs text-slate-400 font-medium mt-1">60-Day Completion Rate</div>
+        </div>
+        <div class="bg-cardbg/80 border border-slate-800 p-4 rounded-2xl">
+          <div class="text-2xl sm:text-3xl font-black text-indigo-400">350+</div>
+          <div class="text-xs text-slate-400 font-medium mt-1">Internship & Job Offers</div>
+        </div>
+      </div>
+
+      <!-- STANDOUT FEATURE 5: LIVE PEER PROOF ACTIVITY TICKER -->
+      <div class="bg-cardbg border border-slate-800 p-5 rounded-3xl space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+            <h3 class="text-sm font-bold text-white">Live Peer Submissions</h3>
+          </div>
+          <span class="text-xs text-slate-400">Updated Real-Time</span>
+        </div>
+
+        <div id="liveFeedContainer" class="space-y-2 text-xs">
+          <!-- Dynamically populated via JS ticker -->
+        </div>
+      </div>
+
+      <!-- How It Works (Proof of Work System) -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+            <i class="fa-solid fa-layer-group text-brand-500"></i> The Proof of Work Blueprint
+          </h2>
+          <span class="text-xs text-slate-400 hidden sm:inline">Takes ~45 mins after college lectures</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-cardbg border border-slate-800 p-5 rounded-2xl flex md:flex-col gap-4 items-start">
+            <div class="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-base shrink-0">1</div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Pick Your Track</h3>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">Choose Web Dev, AI/ML, DevOps, or Mobile. Receive daily production-ready project prompts at 8 PM IST.</p>
+            </div>
+          </div>
+
+          <div class="bg-cardbg border border-slate-800 p-5 rounded-2xl flex md:flex-col gap-4 items-start">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-base shrink-0">2</div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Build & Commit</h3>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">Write real code after college. Push your daily solution to a public GitHub repository with detailed documentation.</p>
+            </div>
+          </div>
+
+          <div class="bg-cardbg border border-slate-800 p-5 rounded-2xl flex md:flex-col gap-4 items-start">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-base shrink-0">3</div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Public Proof of Work</h3>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">Share your build on LinkedIn with auto-verified streak stats. Let hiring teams observe your consistency.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- ROUTE 2: STUDENT DASHBOARD (/dashboard) -->
+    <!-- ================================================================= -->
+    <section id="route-dashboard" class="hidden space-y-6">
+      
+      <!-- Top Row: Student Profile Header -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        
+        <!-- Student Header Card -->
+        <div class="lg:col-span-8 bg-cardbg border border-slate-800 p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative overflow-hidden">
+          <div class="flex items-center gap-4">
+            <div class="relative shrink-0">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-500 to-amber-500 flex items-center justify-center text-white font-black text-xl shadow-md">
+                NR
+              </div>
+              <span class="absolute -bottom-1 -right-1 bg-emerald-500 w-4 h-4 rounded-full border-2 border-cardbg" title="Active student"></span>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 id="student-name-display" class="text-base sm:text-lg font-bold text-white">Nithin Reddy</h2>
+                <span id="rank-badge" class="text-[10px] bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-md font-mono">Top 8% Nationwide</span>
+              </div>
+              <p id="student-meta-display" class="text-xs text-slate-400 mt-0.5">Full-Stack Web Track • Tier-3 College Dev</p>
+            </div>
+          </div>
+
+          <div class="w-full sm:w-auto flex sm:flex-col items-center sm:items-end justify-between border-t sm:border-t-0 border-slate-800/80 pt-3 sm:pt-0">
+            <div id="streak-counter-box" class="inline-flex flex-col items-end bg-amber-500/10 border border-amber-500/30 px-4 py-2 rounded-xl">
+              <div class="flex items-center gap-1.5 text-amber-400 font-black text-xl sm:text-2xl leading-none">
+                <i class="fa-solid fa-fire text-amber-500 animate-pulse"></i>
+                <span id="streak-count-num">11</span>
+              </div>
+              <span class="text-[9px] text-amber-400/80 font-bold uppercase tracking-wider mt-0.5">DAY STREAK</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Edge Case Dynamic Banner -->
+        <div id="edge-case-banner" class="lg:col-span-4 p-4 rounded-2xl border text-xs flex items-center gap-3">
+          <!-- Injected dynamically via JS based on state -->
+        </div>
+
+      </div>
+
+      <!-- Main Dashboard Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Side: Today's Mission & 60-Day Progress Map -->
+        <div class="lg:col-span-8 space-y-6">
+          
+          <!-- Today's Task Hero Banner -->
+          <div class="bg-gradient-to-br from-indigo-950/90 via-cardbg to-slate-900 border border-indigo-500/30 p-5 md:p-6 rounded-3xl space-y-4 relative overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="task-status-pill" class="text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2.5 py-1 rounded-md">
+                Today's Mission • Day 12
+              </span>
+              <span class="text-xs text-slate-400 flex items-center gap-1.5">
+                <i class="fa-regular fa-clock text-amber-400"></i> Due in 5h 30m
+              </span>
+            </div>
+
+            <div>
+              <h3 id="dash-today-title" class="text-base sm:text-xl font-bold text-white">Weather Pulse: Async API & Dynamic UI State</h3>
+              <p id="dash-today-desc" class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+                Fetch live weather metrics using Geolocation API and OpenWeather, style custom dynamic widgets, handle offline state, and deploy a responsive card.
+              </p>
+            </div>
+
+            <div class="pt-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-t border-slate-800/80">
+              <div class="flex items-center gap-2 text-xs text-slate-400">
+                <span class="bg-slate-800 px-2.5 py-1 rounded-md border border-slate-700">Async/Await</span>
+                <span class="bg-slate-800 px-2.5 py-1 rounded-md border border-slate-700">Tailwind CSS</span>
+              </div>
+              <button onclick="navigateTo('/day/12')" id="dash-action-btn" class="w-full sm:w-auto py-2.5 px-5 bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs rounded-xl shadow transition-all flex items-center justify-center gap-2">
+                <span>Open Day 12 Task</span>
+                <i class="fa-solid fa-arrow-right text-xs"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- 60-Day Progress Map (Grid) -->
+          <div class="bg-cardbg border border-slate-800 p-5 rounded-3xl space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-white">60-Day Progress Map</h3>
+                <p class="text-xs text-slate-400">Goal: Maintain 60 commits & 60 public posts</p>
+              </div>
+              <span id="progress-percentage-label" class="text-sm font-black text-indigo-400">20% Completed</span>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
+              <div id="progress-bar-fill" class="bg-gradient-to-r from-brand-500 to-amber-500 h-full w-[20%] transition-all duration-500"></div>
+            </div>
+
+            <!-- Grid representation for 60 days -->
+            <div id="grid-60-days" class="grid grid-cols-10 sm:grid-cols-12 gap-1.5 sm:gap-2 pt-2">
+              <!-- Dynamically populated via JS -->
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 pt-2 border-t border-slate-800/60">
+              <div class="flex items-center gap-3">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-500 inline-block"></span> Submitted</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-500 inline-block"></span> Active Today</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-rose-500/80 inline-block"></span> Missed</span>
+              </div>
+              <span class="text-slate-400 font-mono">12 / 60 Days</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Side: Standing, Badges & Cohort Leaderboard -->
+        <div class="lg:col-span-4 space-y-6">
+          
+          <!-- Badges Card -->
+          <div class="bg-cardbg border border-slate-800 p-5 rounded-3xl space-y-4">
+            <h3 class="text-sm font-bold text-white flex items-center justify-between">
+              <span>Unlocked Badges</span>
+              <span class="text-xs text-slate-400 font-normal">3 / 8 Badges</span>
+            </h3>
+
+            <div class="grid grid-cols-3 lg:grid-cols-1 gap-2.5">
+              <div class="bg-slate-900/80 border border-slate-800 p-3 rounded-2xl flex flex-col lg:flex-row items-center gap-3 text-center lg:text-left">
+                <div class="text-2xl">🔥</div>
+                <div>
+                  <div class="text-xs font-bold text-slate-200">10-Day Warmup</div>
+                  <div class="text-[10px] text-emerald-400 font-medium">Unlocked Day 10</div>
+                </div>
+              </div>
+
+              <div class="bg-slate-900/80 border border-slate-800 p-3 rounded-2xl flex flex-col lg:flex-row items-center gap-3 text-center lg:text-left">
+                <div class="text-2xl">⚡</div>
+                <div>
+                  <div class="text-xs font-bold text-slate-200">Night Owl Dev</div>
+                  <div class="text-[10px] text-emerald-400 font-medium">Pushed after 11 PM</div>
+                </div>
+              </div>
+
+              <div class="bg-slate-900/80 border border-slate-800/40 p-3 rounded-2xl flex flex-col lg:flex-row items-center gap-3 text-center lg:text-left opacity-50">
+                <div class="text-2xl">🛡️</div>
+                <div>
+                  <div class="text-xs font-bold text-slate-400">Halfway Titan</div>
+                  <div class="text-[10px] text-slate-500">Unlocks at Day 30</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cohort Leaderboard Preview -->
+          <div class="bg-cardbg border border-slate-800 p-5 rounded-3xl space-y-3">
+            <h3 class="text-sm font-bold text-white">Cohort Standings (Batch 12)</h3>
+            <div class="space-y-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-amber-400 font-mono">#1</span>
+                  <span class="text-slate-200 font-medium">Aarav Patel</span>
+                </div>
+                <span class="text-amber-400 font-bold">12 Days</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-900/80 border border-indigo-500/30 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-indigo-400 font-mono">#8</span>
+                  <span class="text-white font-bold">Nithin Reddy (You)</span>
+                </div>
+                <span class="text-amber-400 font-bold">11 Days</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between text-slate-400">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold font-mono">#12</span>
+                  <span>Meera Joshi</span>
+                </div>
+                <span class="text-slate-400">10 Days</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- ROUTE 3: CHALLENGE DAY (/day/12) -->
+    <!-- ================================================================= -->
+    <section id="route-day" class="hidden space-y-6 max-w-5xl mx-auto">
+      
+      <!-- Day Navigation Bar -->
+      <div class="flex items-center justify-between bg-cardbg border border-slate-800 p-4 rounded-2xl">
+        <button onclick="navigateTo('/dashboard')" class="text-slate-400 hover:text-white text-xs sm:text-sm flex items-center gap-2 font-medium transition-colors">
+          <i class="fa-solid fa-chevron-left text-xs"></i> Back to Dashboard
+        </button>
+        <span class="text-xs font-bold text-white bg-slate-800 px-3 py-1 rounded-full border border-slate-700">
+          Day 12 of 60
+        </span>
+      </div>
+
+      <!-- Main Challenge Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Side: Task Specs & STANDOUT FEATURE 1: LINKEDIN POST GENERATOR -->
+        <div class="lg:col-span-7 space-y-5">
+          
+          <!-- Task Header -->
+          <div class="bg-cardbg border border-slate-800 p-5 md:p-6 rounded-3xl space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-md">
+                Frontend & Async API Track
+              </span>
+              <span class="text-xs text-slate-400">Difficulty: Medium</span>
+            </div>
+
+            <h1 class="text-lg sm:text-2xl font-bold text-white">Weather Pulse: Async API & Dynamic UI State</h1>
+            
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Most web applications fail gracefully when network conditions drop. Your task today is to build a resilient, mobile-first weather dashboard that fetches real-time forecast data, caches recent searches locally, and presents an intuitive visual interface.
+            </p>
+          </div>
+
+          <!-- Minimum Deliverables Checklist -->
+          <div class="bg-cardbg border border-slate-800 p-5 md:p-6 rounded-3xl space-y-4">
+            <h2 class="text-xs sm:text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+              <i class="fa-solid fa-list-check text-indigo-400"></i> Minimum Deliverables Checklist
+            </h2>
+
+            <ul class="space-y-3 text-xs sm:text-sm text-slate-300">
+              <li class="flex items-start gap-3 bg-slate-900/60 p-3 rounded-xl border border-slate-800/80">
+                <i class="fa-solid fa-circle-check text-emerald-400 text-sm mt-0.5 shrink-0"></i>
+                <div>
+                  <strong>Async API Fetching:</strong> Retrieve live weather data using OpenWeather or WeatherAPI using standard async/await.
+                </div>
+              </li>
+              <li class="flex items-start gap-3 bg-slate-900/60 p-3 rounded-xl border border-slate-800/80">
+                <i class="fa-solid fa-circle-check text-emerald-400 text-sm mt-0.5 shrink-0"></i>
+                <div>
+                  <strong>Error & Offline Resilience:</strong> Render clean empty/error states when a city search fails or network drops.
+                </div>
+              </li>
+              <li class="flex items-start gap-3 bg-slate-900/60 p-3 rounded-xl border border-slate-800/80">
+                <i class="fa-solid fa-circle-check text-emerald-400 text-sm mt-0.5 shrink-0"></i>
+                <div>
+                  <strong>390px Mobile Viewport:</strong> Ensure complete readability and touch targets on 390px mobile screens.
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- STANDOUT FEATURE 1: DYNAMIC LINKEDIN POST GENERATOR -->
+          <div class="bg-gradient-to-br from-indigo-950/40 to-cardbg border border-sky-500/30 p-5 md:p-6 rounded-3xl space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs sm:text-sm font-bold text-sky-400 flex items-center gap-2">
+                <i class="fa-brands fa-linkedin text-sm"></i> 1-Click LinkedIn Post Generator
+              </h3>
+              <span class="text-[10px] bg-sky-500/10 text-sky-300 border border-sky-500/30 px-2 py-0.5 rounded">Auto-Formatted</span>
+            </div>
+
+            <label for="linkedinGeneratedText" class="sr-only">Generated LinkedIn caption</label>
+            <textarea id="linkedinGeneratedText" rows="4" readonly title="Generated LinkedIn caption" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-300 font-sans focus:outline-none leading-relaxed">🚀 Day 12 of 60 in the ABTalks Challenge!
+
+Today I built "Weather Pulse" - a resilient weather application with async API state handling & offline caching.
+
+Key highlights:
+• Async/await data fetching with fallback states
+• Mobile-first 390px responsive card layout
+• Local storage caching for repeat city searches
+
+GitHub Repo: https://github.com/nithinreddy/abtalks-weather-pulse
+
+#60DaysOfCode #ABTalks #WebDevelopment #ProofOfWork #BuildInPublic</textarea>
+
+            <button onclick="copyLinkedInText()" class="w-full py-2.5 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs rounded-xl shadow transition-all flex items-center justify-center gap-2">
+              <i class="fa-regular fa-copy"></i> Copy Prepared Caption for LinkedIn
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Right Side: Submission Form & Instant Proof Verifier Engine -->
+        <div class="lg:col-span-5 space-y-5">
+          
+          <!-- Submission Form Card -->
+          <div id="submission-form-card" class="bg-gradient-to-br from-cardbg to-slate-900 border border-indigo-500/30 p-5 md:p-6 rounded-3xl space-y-4">
+            <div>
+              <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-upload text-amber-400"></i> Submit Daily Proof of Work
+              </h2>
+              <p class="text-xs text-slate-400 mt-1">Both links are required to extend your daily streak.</p>
+            </div>
+
+            <form onsubmit="handleProofSubmit(event)" class="space-y-4">
+              
+              <!-- Proof 1: GitHub Commit -->
+              <div class="space-y-1.5">
+                <label for="githubUrl" class="text-xs font-bold text-slate-300 flex items-center justify-between">
+                  <span class="flex items-center gap-1.5">
+                    <i class="fa-brands fa-github text-white"></i> GitHub Repo / Commit URL
+                  </span>
+                  <span class="text-[10px] text-indigo-400">Public Repo</span>
+                </label>
+                <input 
+                  type="url" 
+                  id="githubUrl" 
+                  required
+                  title="GitHub repository or commit URL"
+                  placeholder="https://github.com/nithin/abtalks-day12"
+                  class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors"
+                />
+              </div>
+
+              <!-- Proof 2: LinkedIn Post -->
+              <div class="space-y-1.5">
+                <label for="linkedinUrl" class="text-xs font-bold text-slate-300 flex items-center justify-between">
+                  <span class="flex items-center gap-1.5">
+                    <i class="fa-brands fa-linkedin text-sky-400"></i> LinkedIn Post URL
+                  </span>
+                  <span class="text-[10px] text-indigo-400">Public Post</span>
+                </label>
+                <input 
+                  type="url" 
+                  id="linkedinUrl" 
+                  required
+                  title="LinkedIn post URL"
+                  placeholder="https://linkedin.com/posts/nithin-day12-abtalks"
+                  class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors"
+                />
+              </div>
+
+              <!-- Quick Autofill Button for Demo -->
+              <div class="flex justify-end">
+                <button type="button" onclick="autofillDemoLinks()" class="text-xs text-amber-400 hover:underline flex items-center gap-1 font-medium">
+                  <i class="fa-solid fa-bolt"></i> Autofill Sample Proof
+                </button>
+              </div>
+
+              <!-- STANDOUT FEATURE 2: INSTANT PROOF VERIFIER ENGINE LOADING SCREEN -->
+              <div id="verifierLoadingBox" class="hidden p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono space-y-2">
+                <div id="vStep1" class="text-slate-400 flex items-center gap-2"><i class="fa-solid fa-circle-notch fa-spin text-amber-400"></i> Checking GitHub public repository...</div>
+                <div id="vStep2" class="text-slate-600 flex items-center gap-2"><i class="fa-regular fa-circle"></i> Validating LinkedIn post URL...</div>
+                <div id="vStep3" class="text-slate-600 flex items-center gap-2"><i class="fa-regular fa-circle"></i> Verifying commit hash timestamp...</div>
+              </div>
+
+              <!-- Submit Action Button -->
+              <button 
+                type="submit" 
+                id="submitProofBtn"
+                class="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs sm:text-sm rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <i class="fa-solid fa-circle-check"></i> Submit Proof & Extend Streak
+              </button>
+
+            </form>
+          </div>
+
+          <!-- Submission Confirmation Card (Shown upon successful submit) -->
+          <div id="submission-success-card" class="hidden bg-emerald-950/40 border border-emerald-500/40 p-6 rounded-3xl space-y-4 text-center">
+            <div class="w-12 h-12 bg-emerald-500/20 text-emerald-400 rounded-2xl flex items-center justify-center mx-auto text-xl shadow-inner">
+              <i class="fa-solid fa-check"></i>
+            </div>
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-emerald-300">Day 12 Proof Verified & Locked!</h3>
+              <p class="text-xs text-slate-300 mt-1">Your streak has been extended to <strong>12 Days</strong>. Keep crushing it!</p>
+            </div>
+            <div class="pt-2 flex flex-col sm:flex-row gap-2">
+              <a id="success-gh" href="#" target="_blank" class="flex-1 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-slate-300 font-mono truncate px-3">
+                <i class="fa-brands fa-github mr-1.5"></i> GitHub Proof
+              </a>
+              <a id="success-li" href="#" target="_blank" class="flex-1 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-slate-300 font-mono truncate px-3">
+                <i class="fa-brands fa-linkedin mr-1.5 text-sky-400"></i> LinkedIn Post
+              </a>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- HACKATHON ROUTE MAP VERIFIER BANNER -->
+    <footer class="mt-12 pt-6 border-t border-slate-800/80 text-center space-y-2 text-xs text-slate-500">
+      <p class="font-mono">Route Map Active: <span id="current-route-display" class="text-indigo-400 font-bold">/</span></p>
+      <p>ABTalks Redesign • Fully Responsive (390px Mobile Viewport & Desktop Compliant) • Hackathon Submission</p>
+    </footer>
+
+  </main>
+
+  <!-- JAVASCRIPT STATE MANAGEMENT & ROUTING -->
+  <script>
+    const state = {
+      currentRoute: '/',
+      currentState: 'active', // 'active', 'firstday', 'missed'
+      submittedDay12: false,
+      recruiterView: false
+    };
+
+    const peerSubmissions = [
+      { name: "Siddharth K.", track: "AI/ML Track", college: "SRM Chennai", day: 45 },
+      { name: "Priya Sharma", track: "Web Dev Track", college: "BITS Pilani", day: 28 },
+      { name: "Rohan Verma", track: "DevOps Track", college: "VIT Vellore", day: 14 },
+      { name: "Ananya Roy", track: "Mobile Track", college: "IIIT Hyderabad", day: 52 }
+    ];
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `px-4 py-3 rounded-xl border text-xs font-medium shadow-xl transition-all duration-300 flex items-center gap-2 pointer-events-auto ${
+        type === 'success' ? 'bg-emerald-950 border-emerald-500 text-emerald-200' : 'bg-slate-900 border-indigo-500 text-slate-200'
+      }`;
+      toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check text-emerald-400' : 'fa-info-circle text-indigo-400'}"></i> ${message}`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function toggleRecruiterView() {
+      state.recruiterView = !state.recruiterView;
+      const modal = document.getElementById('recruiterModal');
+      const btnText = document.getElementById('recruiterBtnText');
+
+      if (state.recruiterView) {
+        modal.classList.remove('hidden');
+        btnText.textContent = "Exit Recruiter View";
+      } else {
+        modal.classList.add('hidden');
+        btnText.textContent = "Switch to Recruiter View";
+      }
+    }
+
+    function navigateTo(route) {
+      state.currentRoute = route;
+
+      // Hide all route sections
+      document.getElementById('route-landing').classList.add('hidden');
+      document.getElementById('route-dashboard').classList.add('hidden');
+      document.getElementById('route-day').classList.add('hidden');
+
+      // Reset active nav tab styles
+      ['nav-home', 'nav-dashboard', 'nav-day'].forEach(id => {
+        const btn = document.getElementById(id);
+        btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-md');
+        btn.classList.add('text-slate-400', 'hover:text-white');
+      });
+
+      // Highlight current active route tab
+      if (route === '/') {
+        document.getElementById('route-landing').classList.remove('hidden');
+        document.getElementById('nav-home').classList.add('bg-indigo-600', 'text-white', 'shadow-md');
+      } else if (route === '/dashboard') {
+        document.getElementById('route-dashboard').classList.remove('hidden');
+        document.getElementById('nav-dashboard').classList.add('bg-indigo-600', 'text-white', 'shadow-md');
+      } else if (route === '/day/12') {
+        document.getElementById('route-day').classList.remove('hidden');
+        document.getElementById('nav-day').classList.add('bg-indigo-600', 'text-white', 'shadow-md');
+      }
+
+      document.getElementById('current-route-display').textContent = route;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchState(stateType) {
+      state.currentState = stateType;
+      document.getElementById('stateSimulatorMobile').value = stateType;
+      document.getElementById('stateSimulatorDesktop').value = stateType;
+      renderDashboardState();
+    }
+
+    function renderDashboardState() {
+      const banner = document.getElementById('edge-case-banner');
+      const streakNum = document.getElementById('streak-count-num');
+      const progressFill = document.getElementById('progress-bar-fill');
+      const progressLabel = document.getElementById('progress-percentage-label');
+      const rankBadge = document.getElementById('rank-badge');
+
+      if (state.currentState === 'firstday') {
+        // EDGE CASE 1: First Day / No Streak
+        streakNum.textContent = '0';
+        progressFill.style.width = '0%';
+        progressLabel.textContent = '0% Completed';
+        rankBadge.textContent = 'New Challenger';
+
+        banner.className = "lg:col-span-4 p-4 rounded-2xl border bg-indigo-950/40 border-indigo-500/40 text-xs flex items-center gap-3 text-indigo-300";
+        banner.innerHTML = `
+          <i class="fa-solid fa-seedling text-indigo-400 text-base shrink-0"></i>
+          <div>
+            <strong>Welcome to Day 1!</strong> You have no active streak yet. Complete today's task to launch your 60-day journey.
+          </div>
+        `;
+        banner.classList.remove('hidden');
+
+      } else if (state.currentState === 'missed') {
+        // STANDOUT FEATURE 3: STREAK FREEZE & CATCH-UP RECOVERY MECHANIC
+        streakNum.textContent = '11';
+        progressFill.style.width = '18%';
+        progressLabel.textContent = '18% Completed';
+
+        banner.className = "lg:col-span-4 p-4 rounded-2xl border bg-rose-950/50 border-rose-500/40 text-xs flex flex-col gap-2 text-rose-200";
+        banner.innerHTML = `
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-snowflake text-sky-400 text-base shrink-0"></i>
+            <div>
+              <strong>Streak Frozen!</strong> You missed yesterday.
+            </div>
+          </div>
+          <button onclick="activateCatchUpMode()" class="w-full py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-[11px] rounded-lg transition-all">
+            ⚡ Complete Catch-Up Task to Recover Streak
+          </button>
+        `;
+        banner.classList.remove('hidden');
+
+      } else {
+        // NORMAL ACTIVE STATE
+        streakNum.textContent = state.submittedDay12 ? '12' : '11';
+        const percent = state.submittedDay12 ? '20%' : '18%';
+        progressFill.style.width = percent;
+        progressLabel.textContent = `${percent} Completed`;
+        rankBadge.textContent = 'Top 8% Nationwide';
+
+        if (state.submittedDay12) {
+          banner.className = "lg:col-span-4 p-4 rounded-2xl border bg-emerald-950/40 border-emerald-500/40 text-xs flex items-center gap-3 text-emerald-300";
+          banner.innerHTML = `
+            <i class="fa-solid fa-circle-check text-emerald-400 text-base shrink-0"></i>
+            <div><strong>Day 12 Submitted!</strong> Your streak is secure. Next task drops tomorrow at 8:00 PM IST.</div>
+          `;
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
+      render60DayGrid();
+    }
+
+    function activateCatchUpMode() {
+      showToast('Catch-up recovery challenge unlocked for Day 12!', 'info');
+      navigateTo('/day/12');
+    }
+
+    function render60DayGrid() {
+      const grid = document.getElementById('grid-60-days');
+      grid.innerHTML = '';
+
+      let completedDays = 11;
+      if (state.currentState === 'firstday') completedDays = 0;
+      if (state.submittedDay12) completedDays = 12;
+
+      for (let i = 1; i <= 60; i++) {
+        const cell = document.createElement('div');
+        cell.className = "aspect-square rounded-lg text-[10px] font-mono flex items-center justify-center transition-all cursor-pointer ";
+
+        if (i <= completedDays) {
+          cell.className += "bg-emerald-500 text-slate-950 font-bold hover:scale-110 shadow";
+          cell.title = `Day ${i}: Completed`;
+        } else if (i === 12 && state.currentState === 'missed') {
+          cell.className += "bg-rose-500 text-white font-bold animate-pulse hover:scale-110";
+          cell.title = `Day 12: Missed - Submit to recover!`;
+        } else if (i === (completedDays + 1) && i <= 60) {
+          cell.className += "bg-amber-500 text-slate-950 font-bold ring-2 ring-amber-300 hover:scale-110";
+          cell.title = `Day ${i}: Active Today`;
+        } else {
+          cell.className += "bg-slate-800/80 text-slate-500 border border-slate-700/40 hover:border-slate-500";
+          cell.title = `Day ${i}: Locked`;
+        }
+
+        cell.textContent = i;
+        cell.onclick = () => {
+          if (i === 12) navigateTo('/day/12');
+        };
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderLivePeerFeed() {
+      const container = document.getElementById('liveFeedContainer');
+      if (!container) return;
+      container.innerHTML = peerSubmissions.map(p => `
+        <div class="bg-slate-900/90 border border-slate-800 p-2.5 rounded-xl flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-full bg-indigo-600/30 text-indigo-300 flex items-center justify-center font-bold text-[10px]">
+              ${p.name.split(' ').map(n=>n[0]).join('')}
+            </div>
+            <div>
+              <div class="font-bold text-white">${p.name} <span class="text-slate-500 font-normal">(${p.college})</span></div>
+              <div class="text-[10px] text-slate-400">${p.track}</div>
+            </div>
+          </div>
+          <span class="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full font-mono">
+            Day ${p.day} Verified ✓
+          </span>
+        </div>
+      `).join('');
+    }
+
+    function copyLinkedInText() {
+      const textarea = document.getElementById('linkedinGeneratedText');
+      textarea.select();
+      navigator.clipboard.writeText(textarea.value);
+      showToast('LinkedIn post caption copied to clipboard!', 'success');
+    }
+
+    function autofillDemoLinks() {
+      document.getElementById('githubUrl').value = 'https://github.com/nithinreddy/abtalks-weather-pulse';
+      document.getElementById('linkedinUrl').value = 'https://linkedin.com/posts/nithinreddy_abtalks-60daysofcode-day12';
+    }
+
+    function handleProofSubmit(e) {
+      e.preventDefault();
+      const gh = document.getElementById('githubUrl').value;
+      const li = document.getElementById('linkedinUrl').value;
+
+      if (!gh || !li) return;
+
+      const loadingBox = document.getElementById('verifierLoadingBox');
+      const submitBtn = document.getElementById('submitProofBtn');
+
+      submitBtn.classList.add('hidden');
+      loadingBox.classList.remove('hidden');
+
+      // STANDOUT FEATURE 2: INSTANT PROOF VERIFIER SIMULATION
+      setTimeout(() => {
+        document.getElementById('vStep1').className = "text-emerald-400 flex items-center gap-2";
+        document.getElementById('vStep1').innerHTML = `<i class="fa-solid fa-circle-check"></i> GitHub public repository confirmed!`;
+        document.getElementById('vStep2').className = "text-amber-400 flex items-center gap-2";
+        document.getElementById('vStep2').innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Validating LinkedIn post URL...`;
+      }, 800);
+
+      setTimeout(() => {
+        document.getElementById('vStep2').className = "text-emerald-400 flex items-center gap-2";
+        document.getElementById('vStep2').innerHTML = `<i class="fa-solid fa-circle-check"></i> LinkedIn post verified!`;
+        document.getElementById('vStep3').className = "text-amber-400 flex items-center gap-2";
+        document.getElementById('vStep3').innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Verifying commit hash timestamp...`;
+      }, 1600);
+
+      setTimeout(() => {
+        state.submittedDay12 = true;
+        document.getElementById('submission-form-card').classList.add('hidden');
+        const successCard = document.getElementById('submission-success-card');
+        successCard.classList.remove('hidden');
+
+        document.getElementById('success-gh').href = gh;
+        document.getElementById('success-li').href = li;
+
+        showToast('Proof of work locked & streak extended!', 'success');
+        renderDashboardState();
+      }, 2400);
+    }
+
+    window.onload = function() {
+      renderDashboardState();
+      renderLivePeerFeed();
+      navigateTo('/');
+    };
+  </script>
+</body>
+</html>
